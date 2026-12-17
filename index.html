@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accendi l’albero</title>
+<style>
+  body { margin:0; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+         background:#0d2340; color:#f4f8ff; font:18px/1.5 Georgia, serif; text-align:center; overflow-x:hidden; }
+  h1 { font-size:clamp(1.8rem, 7vw, 3rem); margin:.3em 16px; }
+  #tree { line-height:1.15; font-size:clamp(20px, 6vw, 32px); }
+  #tree span { display:inline-block; width:1.4em; }
+  button { font:inherit; margin:16px; padding:.6rem 1.4rem; border:0; border-radius:30px; background:#c62f3b; color:#fff; cursor:pointer; }
+  .snow { position:fixed; top:-2em; pointer-events:none; animation:fall linear infinite; }
+  @keyframes fall { to { transform:translateY(110vh) rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .snow { display:none; } }
+</style>
+</head>
+<body>
+<h1>Accendi l’albero di Natale</h1>
+<div id="tree" aria-hidden="true"></div>
+<button id="btn">Accendi una luce</button>
+<p id="out" aria-live="polite">Ne mancano 10.</p>
+<script>
+  const tree = document.getElementById('tree');
+  [1,2,3,4,5,6,7].forEach((n, i) => {
+    const row = document.createElement('div');
+    for (let j = 0; j < n; j++) {
+      const s = document.createElement('span');
+      s.textContent = i ? '🌲' : '⭐';
+      row.appendChild(s);
+    }
+    tree.appendChild(row);
+  });
+  const lights = ['🔴','🟡','🔵','🟣','🎁','🔔'];
+  const free = [...tree.querySelectorAll('span')].slice(1);
+  let on = 0;
+  const btn = document.getElementById('btn');
+  btn.onclick = () => {
+    if (on === 10) return location.reload();
+    const s = free.splice(Math.floor(Math.random() * free.length), 1)[0];
+    s.textContent = lights[Math.floor(Math.random() * lights.length)];
+    on++;
+    document.getElementById('out').textContent = on < 10
+      ? (10 - on === 1 ? 'Ne manca 1.' : 'Ne mancano ' + (10 - on) + '.')
+      : 'Buon Natale! GitHub e Hetzner funzionano. 🎅';
+    if (on === 10) btn.textContent = 'Ricomincia';
+  };
+  for (let i = 0; i < 30; i++) {
+    const f = document.createElement('div');
+    f.className = 'snow';
+    f.textContent = '❄';
+    f.style.left = Math.random() * 98 + 'vw';
+    f.style.animationDuration = 6 + Math.random() * 8 + 's';
+    f.style.animationDelay = -Math.random() * 12 + 's';
+    document.body.appendChild(f);
+  }
+</script>
+</body>
+</html>
